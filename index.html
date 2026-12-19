@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#b30000"><link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png"><title>Dhouiher Tv</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.8/dist/hls.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:Tajawal,sans-serif;background:#0a0a0a;color:#fff;min-height:100vh;padding-bottom:env(safe-area-inset-bottom)}
+header{position:sticky;top:0;z-index:5;background:linear-gradient(135deg,#d32f2f,#8e0000);padding:calc(14px + env(safe-area-inset-top)) 16px 14px;display:flex;align-items:center;justify-content:space-between;font-weight:800;font-size:20px}
+header button{background:rgba(255,255,255,.18);border:0;color:#fff;width:40px;height:40px;border-radius:50%;font-size:18px}
+main{max-width:760px;margin:0 auto;padding:20px 14px 40px}
+.card{display:flex;justify-content:space-between;align-items:center;background:#161616;border:1px solid #2a2a2a;border-right:6px solid #b30000;border-radius:14px;padding:20px;margin:12px 0;font-size:18px;font-weight:700;width:100%;color:#fff;text-align:right}
+.card:active{background:#8e0000}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:12px}
+.it{background:#161616;border:2px solid #4a0a0a;border-radius:14px;padding:12px 8px;text-align:center;color:#fff;font:700 14px Tajawal;min-height:110px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
+.it img{width:56px;height:56px;object-fit:contain;border-radius:8px;background:#222}
+.ph{width:56px;height:56px;border-radius:8px;background:#8e0000;display:grid;place-items:center;font-size:24px}
+.it:active{background:#8e0000}
+h2{font-size:18px;margin:6px 0 14px;border-bottom:2px solid #b30000;padding-bottom:8px}
+#pl{position:fixed;inset:0;background:#000;z-index:20;display:flex;flex-direction:column}
+#pl[hidden]{display:none}
+#pl .bar{display:flex;align-items:center;gap:12px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;background:#111;font-weight:700}
+#pl .bar button{background:#b30000;border:0;color:#fff;border-radius:8px;padding:8px 14px;font:700 14px Tajawal}
+video{width:100%;flex:1;background:#000;min-height:0}
+#eps{max-height:30vh;overflow:auto;background:#111;padding:8px}
+#eps button{display:block;width:100%;text-align:right;background:#1c1c1c;color:#fff;border:0;border-radius:8px;padding:12px;margin:4px 0;font:700 14px Tajawal}
+#eps button.on{background:#b30000}
+.adm label{display:block;margin:10px 0 4px;font-size:13px;color:#bbb}
+.adm input,.adm select,.adm textarea{width:100%;background:#1a1a1a;color:#fff;border:1px solid #333;border-radius:8px;padding:10px;font:14px Tajawal}
+.adm textarea{min-height:80px;direction:ltr}
+.btn{background:#b30000;color:#fff;border:0;border-radius:10px;padding:12px 16px;font:700 15px Tajawal;margin:10px 6px 0 0}
+.btn.g{background:#333}
+.row{display:flex;justify-content:space-between;align-items:center;background:#161616;border-radius:10px;padding:10px 12px;margin:6px 0;font-size:14px}
+.row button{background:none;border:0;color:#ff6666;font-size:18px}
+.box{background:#111;border:1px solid #2a2a2a;border-radius:14px;padding:14px;margin:14px 0}
+.hint{color:#999;font-size:13px;margin-top:8px;line-height:1.7}
+</style></head><body>
+<header><button id="back" hidden>→</button><span id="ttl">Dhouiher Tv</span><button id="inst" hidden title="تثبيت">⬇</button></header>
+<main id="m"></main>
+<div id="pl" hidden><div class="bar"><button onclick="stop()">إغلاق</button><span id="pt"></span></div><video id="v" controls playsinline autoplay></video><div id="eps"></div></div>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let D={sections:[],items:[]},hls=null,dp=null;const admin=location.hash==='#admin';
+const ICON={live:'📡',movie:'🎬',series:'📺'};
+async function load(){try{D=await(await fetch('data.json',{cache:'no-cache'})).json()}catch(e){}
+ if(admin){const d=localStorage.getItem('dtv_draft');if(d)D=JSON.parse(d)}
+ addEventListener('hashchange',()=>location.reload());render()}
+function save(){localStorage.setItem('dtv_draft',JSON.stringify(D));render()}
+function render(){const h=location.hash,m=$('#m');$('#back').hidden=h===''||h==='#';$('#back').onclick=()=>{location.hash=''};
+ if(admin)return adminView(m);
+ if(h.startsWith('#s/')){const s=D.sections.find(x=>x.id===h.slice(3));if(!s)return;$('#ttl').textContent=s.name;
+  const its=D.items.filter(i=>i.section===s.id);
+  m.innerHTML=its.length?'<div class="grid">'+its.map(i=>`<button class="it" data-id="${esc(i.id)}">${i.logo?`<img src="${esc(i.logo)}" alt="" onerror="this.outerHTML='<div class=ph>${ICON[s.type]}</div>'">`:`<div class="ph">${ICON[s.type]}</div>`}<span>${esc(i.title)}</span></button>`).join('')+'</div>':'<p class="hint">لا يوجد محتوى في هذا القسم بعد.</p>';
+  m.querySelectorAll('.it').forEach(b=>b.onclick=()=>open(D.items.find(i=>i.id===b.dataset.id)));return}
+ $('#ttl').textContent='Dhouiher Tv';
+ m.innerHTML='<h2>اختر القسم</h2>'+D.sections.map(s=>`<button class="card" data-s="${esc(s.id)}"><span>${ICON[s.type]||''} ${esc(s.name)}</span><span>‹</span></button>`).join('');
+ m.querySelectorAll('.card').forEach(b=>b.onclick=()=>{location.hash='#s/'+b.dataset.s})}
+function open(i){$('#pl').hidden=false;$('#pt').textContent=i.title;const e=$('#eps');e.innerHTML='';
+ if(i.episodes?.length){i.episodes.forEach((ep,k)=>{const b=document.createElement('button');b.textContent=ep.title;b.onclick=()=>{e.querySelectorAll('button').forEach(x=>x.classList.remove('on'));b.classList.add('on');play(ep.url)};e.appendChild(b)});e.firstChild.click()}else play(i.url)}
+function play(u){const v=$('#v');if(hls){hls.destroy();hls=null}v.removeAttribute('src');
+ if(/\.m3u8/i.test(u)&&window.Hls&&Hls.isSupported()){hls=new Hls();hls.loadSource(u);hls.attachMedia(v)}else v.src=u;v.play().catch(()=>{})}
+function stop(){const v=$('#v');v.pause();v.removeAttribute('src');if(hls){hls.destroy();hls=null}$('#pl').hidden=true}
+function adminView(m){$('#ttl').textContent='لوحة التحكم';const T={live:'قناة مباشرة',movie:'أفلام',series:'مسلسلات'};
+ m.className='adm';m.innerHTML=`<div class="box"><b>1) الأقسام</b>${D.sections.map((s,k)=>`<div class="row"><span>${esc(s.name)} (${T[s.type]})</span><button data-ds="${k}">🗑</button></div>`).join('')}
+ <label>اسم قسم جديد</label><input id="sn"><label>النوع</label><select id="st"><option value="live">قنوات مباشرة</option><option value="movie">أفلام</option><option value="series">مسلسلات</option></select><button class="btn" id="as">إضافة القسم</button></div>
+ <div class="box"><b>2) إضافة محتوى</b><label>القسم</label><select id="is">${D.sections.map(s=>`<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('')}</select>
+ <label>العنوان</label><input id="it"><label>رابط الشعار أو الصورة (اختياري)</label><input id="il" dir="ltr">
+ <label>رابط البث أو الفيديو (m3u8 / mp4)</label><input id="iu" dir="ltr"><label>للمسلسلات: حلقة في كل سطر بالشكل: العنوان|الرابط</label><textarea id="ie"></textarea><button class="btn" id="ai">إضافة</button></div>
+ <div class="box"><b>3) المحتوى الحالي</b>${D.items.map((i,k)=>`<div class="row"><span>${esc(i.title)}</span><button data-di="${k}">🗑</button></div>`).join('')||'<p class="hint">فارغ</p>'}</div>
+ <div class="box"><button class="btn" id="dl">⬇ تحميل data.json</button><button class="btn g" id="rs">مسح المسودة</button>
+ <p class="hint">بعد التعديل: حمّل data.json وارفعه فوق القديم في استضافتك، فيظهر التغيير عند الجميع. المسودة تُحفظ في هذا المتصفح فقط.</p></div>`;
+ m.querySelectorAll('[data-ds]').forEach(b=>b.onclick=()=>{D.sections.splice(+b.dataset.ds,1);save()});
+ m.querySelectorAll('[data-di]').forEach(b=>b.onclick=()=>{D.items.splice(+b.dataset.di,1);save()});
+ $('#as').onclick=()=>{const n=$('#sn').value.trim();if(!n)return;D.sections.push({id:'s'+Date.now(),name:n,type:$('#st').value});save()};
+ $('#ai').onclick=()=>{const s=D.sections.find(x=>x.id===$('#is').value),t=$('#it').value.trim();if(!s||!t)return;
+  const o={id:''+Date.now(),section:s.id,title:t,logo:$('#il').value.trim()};
+  if(s.type==='series')o.episodes=$('#ie').value.split('\n').map(l=>l.split('|')).filter(a=>a[1]).map(a=>({title:a[0].trim(),url:a[1].trim()}));else o.url=$('#iu').value.trim();
+  D.items.push(o);save()};
+ $('#dl').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(D,null,1)],{type:'application/json'}));a.download='data.json';a.click()};
+ $('#rs').onclick=()=>{localStorage.removeItem('dtv_draft');location.reload()}}
+let ip;addEventListener('beforeinstallprompt',e=>{e.preventDefault();ip=e;$('#inst').hidden=false});
+$('#inst').onclick=()=>ip&&ip.prompt();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+load();
+</script></body></html>

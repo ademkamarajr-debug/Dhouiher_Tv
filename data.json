@@ -1,0 +1,8 @@
+{"sections":[
+{"id":"live","name":"القنوات المباشرة","type":"live"},
+{"id":"movies","name":"الأفلام","type":"movie"},
+{"id":"series","name":"المسلسلات","type":"series"}],
+"items":[
+{"id":"1","section":"live","title":"قناة تجريبية (HLS)","logo":"","url":"https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8"},
+{"id":"2","section":"movies","title":"Big Buck Bunny","logo":"","url":"https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4"},
+{"id":"3","section":"series","title":"مسلسل تجريبي","logo":"","episodes":[{"title":"الحلقة 1","url":"https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4"},{"title":"الحلقة 2","url":"https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/Sintel.mp4"}]}]}
